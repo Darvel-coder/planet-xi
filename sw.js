@@ -1,5 +1,5 @@
-/* Planet XI app v2.6.0. A new version number makes phones fetch the new game by themselves. */
-const CACHE = 'planet-xi-2.6.0', FILES = ["./", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "index.html", "js/actors.js", "js/art.js", "js/audio.js", "js/career.js", "js/cup.js", "js/data.js", "js/engine.js", "js/fans.js", "js/flick.js", "js/icon.js", "js/input.js", "js/league.js", "js/main.js", "js/pad.js", "js/three.min.js", "js/view.js", "js/world.js", "manifest.json"];
+/* Planet XI app v2.7.0. A new version number makes phones fetch the new game by themselves. */
+const CACHE = 'planet-xi-2.7.0', FILES = ["./", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "index.html", "js/actors.js", "js/art.js", "js/audio.js", "js/career.js", "js/cup.js", "js/data.js", "js/engine.js", "js/fans.js", "js/flick.js", "js/icon.js", "js/input.js", "js/league.js", "js/main.js", "js/pad.js", "js/three.min.js", "js/view.js", "js/world.js", "manifest.json"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

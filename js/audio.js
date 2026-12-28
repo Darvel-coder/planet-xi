@@ -59,6 +59,10 @@
     bell() { this.tone(1180, 1180, .1, .07, 'triangle'); }
     // The strike itself: a deep thump, a whip through the air and, when it curls, a longer whistle of wind.
     strike(q, p, curl) { this.kick(16 + p * 14); if (q > 0) this.tone(q === 2 ? 82 : 100, 34, .16 + p * .12, .35 + p * .35); this.hiss(700 + p * 500, .7, .22 + p * .14, .12 + p * .16, .02, 'bandpass', 2600 + p * 1800); if (Math.abs(curl) > .2) this.hiss(900, 5, .6, .16, .06, 'bandpass', 2100); }
+    // A shot at goal. p: how hard, 0 to 1. q: 3 perfect, 2 good, 1 weak, 0 too much.
+    shot(v, q, kind) { const p = clamp((v - 12) / 17, 0, 1); if (q === 1) { this.tone(150, 70, .09, .3); this.hiss(500, .8, .05, .12); return; } this.tone(190 - p * 40, 44, .12 + p * .08, .35 + p * .45); this.tone(560, 170, .04, .1 + p * .16, 'triangle'); this.hiss(1100 + p * 1500, .8, .04, .16 + p * .3); if (q === 3) this.tone(74, 32, .2, .5); if (kind === 'curl') this.hiss(850, 5, .5, .13, .04, 'bandpass', 2000); else if (kind === 'chip') this.tone(300, 620, .16, .07, 'sine', .02); else if (kind === 'low') this.hiss(420, .9, .24, .16, .02, 'bandpass', 900); else if (p > .55) this.hiss(800, .7, .2 + p * .1, .08 + p * .12, .02, 'bandpass', 3000); if (q === 0) this.tone(240, 150, .16, .07, 'sawtooth', .03); }
+    zone() { this.tone(990, 1180, .06, .055, 'triangle'); }
+    bigSave() { this.hiss(1100, .6, .1, .7); this.tone(140, 60, .12, .55); this.tone(660, 880, .16, .07, 'triangle', .05); }
     flash() { this.hiss(5200, .8, .07, .2); this.tone(2400, 5200, .3, .03, 'sine', .04); }
     // A silly little march while the fans are on the pitch. n: which beat.
     oompa(n) { const m = [392, 494, 587, 494, 440, 523, 659, 523][n % 8]; if (n % 2) this.tone(m, m, .1, .07, 'square'); else { this.tone(98 * [1, 1.5][n / 2 % 2 | 0], 92, .14, .24, 'triangle'); this.tone(m / 2, m / 2, .1, .05, 'square'); } }
