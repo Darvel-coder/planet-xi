@@ -3,12 +3,13 @@
 (function (G) {
   'use strict';
   let src = G.PXI.TEAMS; // career mode brings its own squads: see use()
-  const { TEAMS } = G.PXI, T = id => src.find(t => t.id === id), TOP = 6, CUPN = ['Quarter-final', 'Semi-final', 'Final'], NEUTRAL = ['dunes', 'storm', 'orbit'];
+  const { TEAMS } = G.PXI, T = id => src.find(t => t.id === id), TOP = 7, CUPN = ['Quarter-final', 'Semi-final', 'Final'], NEUTRAL = ['dunes', 'storm', 'orbit'];
   const CAL0 = ['L0', 'L1', 'C0', 'L2', 'C1', 'L3', 'C2', 'L4']; // the old season, kept for seasons saved with it
   const CAL2 = ['L0', 'L1', 'C0', 'L2', 'L3', 'C1', 'L4', 'C2']; // one season: two league rounds, then a cup round; the final ends it
+  const CAL3 = ['L0', 'L1', 'C0', 'L2', 'L3', 'C1', 'L4', 'L5', 'L6', 'C2']; // seven teams in a division: seven rounds, and everybody rests once
   // A season saved before the new order goes over to it if it has not got past the part both orders share.
-  const cal = l => { if (!l.cal && l.wk <= 3) l.cal = 2; return l.cal === 2 ? CAL2 : CAL0; };
-  const HOME = { earth: 'orbit', mars: 'dunes', saturn: 'orbit', jupiter: 'storm', neptune: 'ice', moon: 'crater', sun: 'dunes', pluto: 'ice', mercury: 'crater', venus: 'storm', uranus: 'ice', titan: 'dunes' };
+  const cal = l => { if (!l.cal && l.wk <= 3) l.cal = 2; return l.cal === 3 ? CAL3 : l.cal === 2 ? CAL2 : CAL0; };
+  const HOME = { earth: 'orbit', mars: 'dunes', saturn: 'orbit', jupiter: 'storm', neptune: 'ice', moon: 'crater', sun: 'dunes', pluto: 'ice', mercury: 'crater', venus: 'storm', uranus: 'ice', titan: 'dunes', io: 'storm', void: 'crater' };
   const mix = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
   const nth = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
 
@@ -17,7 +18,7 @@
   // Everybody meets everybody once. With an odd number of teams one of them rests each round.
   function rounds(ids) { const l = mix(ids); if (l.length % 2) l.push(null); const n = l.length, out = []; for (let r = 0; r < n - 1; r++) { const g = []; for (let i = 0; i < n / 2; i++) { let a = l[i], b = l[n - 1 - i]; if (!a || !b) continue; if ((r + i) % 2) [a, b] = [b, a]; g.push({ a, b, s: null }); } out.push(g); l.splice(1, 0, l.pop()); } return out; }
   const pair = ids => { const g = []; for (let i = 0; i < ids.length; i += 2) g.push({ a: ids[i], b: ids[i + 1], s: null }); return g; };
-  function season(l, qual) { l.fx = l.div.map(rounds); l.cup = [pair(mix(qual))]; l.wk = 0; l.cal = 2; l.sc = {}; l.end = null; l.news = ''; skip(l); return l; }
+  function season(l, qual) { l.fx = l.div.map(rounds); l.cup = [pair(mix(qual))]; l.wk = 0; l.cal = Math.max(...l.div.map(d => d.length)) > 6 ? 3 : 2; l.sc = {}; l.end = null; l.news = ''; skip(l); return l; }
   function make(me) { const o = rated(); return season({ v: 1, me, no: 1, div: [o.slice(0, TOP), o.slice(TOP)], hist: [], won: [] }, o.slice(0, 8)); }
 
   const myDiv = l => l.div[0].includes(l.me) ? 0 : 1;
@@ -54,9 +55,9 @@
   function finish(l) {
     const d = myDiv(l), t = [table(l, 0), table(l, 1)], pos = place(l), r = t[d][pos - 1], won = []; if (pos === 1) won.push(d ? 'Division 2' : 'Solar League'); const cw = l.cup[2][0].w; if (cw === l.me) won.push('Champions Cup');
     const mineS = scorers(l, d).filter(s => s.id === l.me)[0], topS = scorers(l, d)[0]; won.forEach(w => l.won.push([w, l.no]));
-    l.end = { no: l.no, d, pos, w: r.w, dr: r.d, l: r.l, f: r.f, a: r.a, won, cw, champ: t[0][0].id, move: d ? (pos < 3 ? 1 : 0) : pos > TOP - 2 ? -1 : 0, mine: mineS || null, top: topS || null }; l.hist.push(l.end); if (l.hist.length > 30) l.hist.shift();
+    l.end = { no: l.no, d, pos, w: r.w, dr: r.d, l: r.l, f: r.f, a: r.a, won, cw, champ: t[0][0].id, move: d ? (pos < 3 ? 1 : 0) : pos > t[0].length - 2 ? -1 : 0, mine: mineS || null, top: topS || null }; l.hist.push(l.end); if (l.hist.length > 30) l.hist.shift();
   }
-  function next(l) { const t = [table(l, 0), table(l, 1)].map(x => x.map(r => r.id)), q = [...t[0].slice(0, 4), ...t[1].slice(0, 4)]; l.div = [[...t[0].slice(0, -2), ...t[1].slice(0, 2)], [...t[0].slice(-2), ...t[1].slice(2)]]; const seen = l.div.flat(); for (const x of TEAMS) if (!seen.includes(x.id)) l.div[1].push(x.id); /* a new team joins at the bottom */ l.no++; return season(l, q); }
+  function next(l) { const t = [table(l, 0), table(l, 1)].map(x => x.map(r => r.id)), q = [...t[0].slice(0, 4), ...t[1].slice(0, 4)]; l.div = [[...t[0].slice(0, -2), ...t[1].slice(0, 2)], [...t[0].slice(-2), ...t[1].slice(2)]]; const seen = l.div.flat(); for (const id of rated()) if (!seen.includes(id)) l.div[l.div[0].length < TOP ? 0 : 1].push(id); /* new teams: the better one fills the free place in Division 1, the others join below */ l.no++; return season(l, q); }
   // A saved season can go on when a team was added later; that team joins next season.
   const ok = l => !!(l && l.v === 1 && l.div && l.fx && l.cup && T(l.me) && l.div.flat().every(T));
 
@@ -64,9 +65,11 @@
   function tableHtml(l, d, f) { const t = table(l, d), n = t.length; return `<div class="ltab"><h3>Division ${d + 1}</h3><table><thead><tr><th></th><th></th><th><abbr title="Played">P</abbr></th><th><abbr title="Won">W</abbr></th><th><abbr title="Drawn">D</abbr></th><th><abbr title="Lost">L</abbr></th><th><abbr title="Goal difference">+/-</abbr></th><th>Pts</th></tr></thead><tbody>${t.map((r, i) => `<tr class="${r.id === l.me ? 'me ' : ''}${d ? (i < 2 ? 'up' : '') : i === 0 ? 'win' : i > n - 3 ? 'dn' : ''}"><td>${i + 1}</td><td>${img(f, r.id)}${T(r.id).name}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.f - r.a > 0 ? '+' : ''}${r.f - r.a}</td><td>${r.pts}</td></tr>`).join('')}</tbody></table><p>${d ? '<i class="up"></i>Top two go up' : '<i class="win"></i>Champion <i class="dn"></i>Bottom two go down'}</p></div>`; }
   function lastHtml(l, f) { const d = myDiv(l), r = l.fx[d].filter(g => g.some(x => x.s)).pop(); return r ? `<div class="ltab"><h3>Last results</h3>${r.map(g => `<div class="lres${inIt(l)(g) ? ' me' : ''}"><span>${T(g.a).name}${img(f, g.a)}</span><b>${g.s[0]}-${g.s[1]}</b><span>${img(f, g.b)}${T(g.b).name}</span></div>`).join('')}</div>` : ''; }
   function scoreHtml(l, f) { const s = scorers(l, myDiv(l)).slice(0, 5); return s.length ? `<div class="ltab"><h3>Top scorers</h3>${s.map(x => `<div class="lsc${x.id === l.me ? ' me' : ''}">${img(f, x.id)}<span>${x.name}</span><b>${x.n}</b></div>`).join('')}</div>` : ''; }
+  /* Every week of my season in order: league rounds and cup rounds, played or not. */
+  function path(l) { const d = myDiv(l); return cal(l).map((c, i) => { const cup = c[0] === 'C', r = +c[1], g = ((cup ? l.cup[r] : l.fx[d][r]) || []).find(inIt(l)), at = g && g.a === l.me, s = g && g.s ? (at ? g.s : [g.s[1], g.s[0]]) : null; return { cup, r, name: cup ? CUPN[r] : 'Round ' + (r + 1), now: !l.end && i === l.wk, past: !!l.end || i < l.wk, opp: g ? (at ? g.b : g.a) : null, s, k: !s ? '' : cup ? (g.w === l.me ? 'w' : 'l') : s[0] > s[1] ? 'w' : s[0] < s[1] ? 'l' : 'd' }; }); }
   const main = (l, f) => tableHtml(l, myDiv(l), f) + lastHtml(l, f) + scoreHtml(l, f) + tableHtml(l, 1 - myDiv(l), f);
   const CUPS = [['Solar League', '#ffc72e'], ['Champions Cup', '#58d0ff'], ['Division 2', '#d9dbe6']];
   const pot = (c, w = 58) => `<svg viewBox="0 0 64 64" width="${w}" height="${w}" aria-hidden="true"><path d="M18 13H8c0 10 4 15 11 16M46 13h10c0 10-4 15-11 16" fill="none" stroke="#1b1a3a" stroke-width="4" stroke-linecap="round"/><path d="M32 37v9M21 56h22l-3-10H24z" fill="${c}" stroke="#1b1a3a" stroke-width="4" stroke-linejoin="round"/><path d="M18 8h28v14c0 9-6 15-14 15s-14-6-14-15z" fill="${c}" stroke="#1b1a3a" stroke-width="4" stroke-linejoin="round"/></svg>`;
   function roomHtml(l) { return `<div class="room">${CUPS.map(([n, c]) => { const k = l.won.filter(w => w[0] === n).length; return `<div class="${k ? '' : 'no'}">${pot(c)}<b>${n}</b><span>${k ? 'Won ' + k + (k > 1 ? ' times' : ' time') : 'Not yet'}</span></div>`; }).join('')}</div>` + (l.hist.length ? `<div class="ltab"><h3>Past seasons</h3>${[...l.hist].reverse().map(h => `<div class="lhis"><b>${h.no}</b><span>${nth(h.pos)} in Division ${h.d + 1}<small>${h.w} won, ${h.dr} drawn, ${h.l} lost${h.move ? (h.move > 0 ? '. Went up' : '. Went down') : ''}${h.won.length ? '. ' + h.won.join(' and ') : ''}</small></span></div>`).join('')}</div>` : ''); }
-  G.LEA = { make, next, game, mine, result, table, place, scorers, startDiv, ok, main, roomHtml, pot, nth, CUPS, CUPN, T, tableHtml, use: l => { src = l || TEAMS; } };
+  G.LEA = { path, myDiv, make, next, game, mine, result, table, place, scorers, startDiv, ok, main, roomHtml, pot, nth, CUPS, CUPN, T, tableHtml, use: l => { src = l || TEAMS; } };
 })(window);

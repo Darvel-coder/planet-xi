@@ -48,6 +48,8 @@
     slide() { this.hiss(1100, .7, .42, .32, 0, 'bandpass', 420); }
     whack(s) { this.tone(110, 42, .16, .75); this.hiss(700, .6, .08, .5); this.tone(980, 260, .5, .07 + s * .04, 'triangle', .05); }
     thud() { this.tone(90, 45, .1, .3); }
+    // Somebody speaks: short sounds that go up and down. The referee has a high voice, the manager a deep and angry one.
+    gab(ref) { const f = ref ? 430 + Math.random() * 190 : 120 + Math.random() * 90, d = .075 + Math.random() * .04; this.tone(f, f * (.82 + Math.random() * .4), d, ref ? .11 : .15, ref ? 'triangle' : 'sawtooth'); this.hiss(ref ? 2100 : 850 + Math.random() * 500, 4, d, ref ? .03 : .09); }
     poke() { this.hiss(1500, .8, .06, .1); }
     glove() { this.hiss(1400, .7, .06, .5); this.tone(170, 80, .07, .35); }
     trick() { this.tone(420, 880, .13, .09, 'triangle'); }

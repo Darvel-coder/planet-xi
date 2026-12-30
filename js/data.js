@@ -20,7 +20,7 @@
     {
       id: 'saturn', name: 'Saturn', club: 'Ring Rangers', abbr: 'SAT', st: [3, 3, 5, 3],
       kit: { a: '#ffc93c', b: '#6b3f1d', c: '#6b3f1d', s: '#ffc93c', pat: 'hoops' }, alt: { a: '#6b3f1d', b: '#ffc93c', c: '#ffc93c', s: '#6b3f1d', pat: 'hoops' }, gk: '#e45cae',
-      skin: '#eec27a', power: { name: 'Ring swing', speed: 30, curve: 1.3, fx: 'swing', col: '#ffd45c' },
+      skin: '#eec27a', power: { name: 'Ring swing', speed: 32, curve: 1.15, fx: 'swing', col: '#ffd45c' },
       seeds: ['Titan'], // Enceladus was called Titan until Titan got a team of its own; the old name still rolls his ratings
       names: ['Enceladus', 'Mimas', 'Rhea', 'Dione', 'Janus', 'Halo', 'Cassia', 'Pan', 'Hoop', 'Ringo', 'Tethys']
     },
@@ -79,6 +79,20 @@
       kit: { a: '#211d27', b: '#ffa314', c: '#ffa314', s: '#211d27', pat: 'thunder' }, alt: { a: '#ffa314', b: '#211d27', c: '#211d27', s: '#ffa314', pat: 'thunder' }, gk: '#4fd0c0',
       skin: '#e8953a', power: { name: 'Heavy Launch', speed: 12, top: 36, curve: 0, fx: 'launch', col: '#ff9a1a' },
       names: ['Bulkor', 'Torven', 'Cragor', 'Heddox', 'Targon', 'Bronnix', 'Tylar', 'Othar', 'Kegra', 'Titanor', 'Rumblet']
+    },
+    {
+      id: 'io', name: 'Io', club: 'Io Eruptors', abbr: 'IOE', st: [5, 4, 3, 2], style: 'erupt', // erupt: explosive first steps and eager to shoot, but sprinting burns more energy
+      tune: { GK: [4, 4, 2, 4, 0, 4], CDM: [0, 0, 4, 2, 5, 3], FB: [1, 0, 2, 2, 3, 2], CM: [0, 0, 4, 3, 2, 1], CAM: [-9, -3, -1, -3, 0, -4], W: [0, 4, 4, 4, 0, 2], ST: [-11, -4, 0, -5, 0, -5] },
+      kit: { a: '#f4511e', b: '#ffd83d', c: '#8c1414', s: '#ffd83d', pat: 'lava' }, alt: { a: '#fff3c4', b: '#d7301f', c: '#d7301f', s: '#fff3c4', pat: 'lava' }, gk: '#35c6e8',
+      skin: '#f7c531', power: { name: 'Eruption Strike', speed: 24, curve: 0, fx: 'erupt', col: '#ff4d14', col2: '#ffd83d' },
+      names: ['Ashkor', 'Pyrel', 'Sulfan', 'Magmor', 'Cindro', 'Fumar', 'Ignix', 'Emberix', 'Cindrix', 'Volkar', 'Flareo']
+    },
+    {
+      id: 'void', name: 'Black Hole', club: 'Void XI', abbr: 'VOI', st: [3, 3, 5, 3], style: 'warp', // warp: opponents read their passes a moment later
+      tune: { FB: [-2, 0, 0, 0, -2, -1], CB: [-1, 0, 1, 0, -1, -1], CAM: [-2, -1, 0, -1, 0, -2], W: [-2, -1, 0, -1, 0, -1] },
+      kit: { a: '#17111f', b: '#8f45ff', c: '#3c1780', s: '#17111f', pat: 'horizon' }, alt: { a: '#c3a0ff', b: '#24104d', c: '#24104d', s: '#c3a0ff', pat: 'horizon' }, gk: '#3ee08f',
+      skin: '#7a4bd0', power: { name: 'Event Horizon', speed: 22, curve: 0, fx: 'hole', col: '#6b2bff', col2: '#e6d4ff' },
+      names: ['Nullix', 'Umbra', 'Abysso', 'Singulo', 'Voidra', 'Quasar', 'Gravon', 'Nebulo', 'Warpix', 'Horizon', 'Obscura']
     }
   ];
 
@@ -95,7 +109,9 @@
     mercury: 'Closest to the Sun, with the shortest year in the system, Mercury plays like it is always late. Blink and the ball is already in your net.',
     venus: 'Under thick, swirling clouds, Venus learned to make the ball spin like a storm. Lovely to watch, horrible to defend.',
     uranus: 'Uranus spins on its side, so its players see the pitch from angles nobody else does. Expect strange runs and shots from nowhere.',
-    titan: "Saturn's biggest moon got tired of living in its planet's shadow and started a club of its own. Titan Thunder plays loud, kicks high and celebrates louder."
+    titan: "Saturn's biggest moon got tired of living in its planet's shadow and started a club of its own. Titan Thunder plays loud, kicks high and celebrates louder.",
+    io: 'No place has more volcanoes than Io, and its players run just as hot. The Eruptors explode forward from the first whistle and worry about defending later.',
+    void: 'Nobody has seen where Void XI trains, because the light never came back. They pull you in with calm passes, and then the ball is somewhere else.'
   };
   for (const t of TEAMS) t.story = STORY[t.id] || '';
 
@@ -106,7 +122,7 @@
     { id: 'dunes', name: 'Red Dunes', note: 'Light gravity', g: .78, sky: ['#ff8f6b', '#ffd3a8'], turf: ['#c9503a', '#d65f45'], out: '#a83c2c', line: '#fff1dc', stand: '#ffe3c7', trim: '#5c1620', planet: 'mars', stars: 0 },
     { id: 'crater', name: 'Crater Dome', note: 'Moon gravity, floaty ball', g: .55, sky: ['#141a3c', '#3a4685'], turf: ['#b7bccd', '#c5cad9'], out: '#969cb2', line: '#2b3570', stand: '#5a659f', trim: '#ffc72e', planet: 'moon', stars: 1 },
     { id: 'storm', name: 'Storm City', note: 'Heavy gravity, fast drops', g: 1.35, sky: ['#ffcf7a', '#fff0c9'], turf: ['#14877c', '#1a988c'], out: '#0f6b63', line: '#fff6e0', stand: '#fff0d0', trim: '#8f2340', planet: 'jupiter', stars: 0 },
-    { id: 'ice', name: 'Ice Bowl', note: 'Slippery, the ball runs far', g: 1, ice: 1, sky: ['#5ed3dc', '#d3f8f5'], turf: ['#e6f6ff', '#f5fcff'], out: '#b9dff2', line: '#2b2fa8', stand: '#ffffff', trim: '#2b2fa8', planet: 'neptune', stars: 0 }
+    { id: 'ice', name: 'Ice Bowl', note: 'Slippery, the ball runs far', g: 1, ice: 1, sky: ['#5ed3dc', '#d3f8f5'], turf: ['#b3daf2', '#c6e6f8'], out: '#86bfe2', line: '#2b2fa8', stand: '#ffffff', trim: '#2b2fa8', planet: 'neptune', stars: 0 }
   ];
 
   /* L, W pitch length and width. gw, gh goal width and height. bd, bw penalty box depth and width.
@@ -137,7 +153,7 @@
   const ADD = { FB: [6, -16, 3, 2, 11, 2], CB: [-6, -24, -5, -12, 16, 11], CM: [-1, 0, 8, 4, 2, 3], CDM: [-4, -8, 3, -1, 13, 10], CAM: [1, 6, 10, 9, -16, -6], W: [9, 7, 4, 10, -24, -6], ST: [5, 14, -3, 6, -28, 6] };
   const WEIGHT = { FB: [.2, .02, .2, .13, .33, .12], CB: [.08, 0, .08, .04, .55, .25], CM: [.07, .15, .33, .22, .13, .1], CDM: [.06, .04, .22, .12, .38, .18], CAM: [.1, .23, .32, .32, 0, .03], W: [.23, .24, .18, .32, 0, .03], ST: [.18, .46, .06, .17, 0, .13] };
   // One star and one second star per planet, by place in the squad.
-  const STAR = { earth: [7, 9], mars: [10, 2], saturn: [7, 5], jupiter: [9, 3], neptune: [2, 6], moon: [8, 7], sun: [9, 10], pluto: [8, 5], mercury: [10, 7], venus: [7, 9], uranus: [7, 9], titan: [9, 2] };
+  const STAR = { earth: [7, 9], mars: [10, 2], saturn: [7, 5], jupiter: [9, 3], neptune: [2, 6], moon: [8, 7], sun: [9, 10], pluto: [8, 5], mercury: [10, 7], venus: [7, 9], uranus: [7, 9], titan: [9, 2], io: [9, 7], void: [7, 8] };
   const kind = i => ({ LB: 'FB', RB: 'FB', LW: 'W', RW: 'W' }[POS[i]] || POS[i]), dice = (s, n) => { let h = 7 + n * 101; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
   const seen = new Set(), SYA = ['Bom', 'Crob', 'Dru', 'Fliq', 'Gorm', 'Hux', 'Jarn', 'Kip', 'Lorb', 'Mok', 'Nup', 'Plon', 'Quib', 'Rusk', 'Sprok', 'Tib', 'Wob', 'Zeb'], SYB = ['bo', 'ax', 'eno', 'ik', 'ula', 'or', 'ini', 'esk', 'ado', 'um'];
   // What six numbers are worth in one position, and what a whole team is worth.

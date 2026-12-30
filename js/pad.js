@@ -3,7 +3,7 @@
 (function (G) {
   'use strict';
   const K = ['a', 'b', 'c', 'y'], hyp = Math.hypot, num = (v, a, b) => { v = +v || 0; return v < a ? a : v > b ? b : v; };
-  const GLYPH = { ps: { a: '✕', b: '○', c: '□', y: '△', run: 'R2' }, xb: { a: 'A', b: 'B', c: 'X', y: 'Y', run: 'RT' } };
+  const GLYPH = { ps: { a: '✕', b: '○', c: '□', y: '△', run: 'R2', s: 'R3', l2: 'L2' }, xb: { a: 'A', b: 'B', c: 'X', y: 'Y', run: 'RT', s: 'RS', l2: 'LT' } };
 
   class Devices {
     // api: menu() true while a menu is open, nav(x, y), ok(), back(), start(), any() returns true if the press was used up, info() what phones should show
@@ -36,11 +36,13 @@
         if (!d) { if (!g.buttons.some(b => b.pressed)) continue; const ps = /054c|dualsense|dualshock|playstation|wireless controller/i.test(g.id) && !/xbox/i.test(g.id); d = this.add({ type: 'pad', gi: g.index, fam: ps ? 'ps' : 'xb', name: ps ? 'PlayStation controller' : /xbox|xinput|045e/i.test(g.id) ? 'Xbox controller' : 'Controller' }); for (const k of K) d.was[k] = true; d.was.st = true; }
         let x = A(0), y = A(1), m = hyp(x, y); if (m < .2) x = y = m = 0; else { const q = Math.min(1, (m - .2) / .72) / m; x *= q; y *= q; m = Math.min(1, hyp(x, y)); }
         const px = (B(15) ? 1 : 0) - (B(14) ? 1 : 0), py = (B(13) ? 1 : 0) - (B(12) ? 1 : 0); if (px || py) { const q = hyp(px, py); x = px / q; y = py / q; m = 1; } d.x = x; d.y = y; d.m = m; d.run = B(7) || B(10); d.gp = g;
-        const n = { a: B(0), b: B(1), c: B(2), y: B(3) || B(6), sw: B(4), st: B(9) }, w = d.was; d.was = n;
-        if (this.api.menu()) { this.neutralButtons(d); this.menuStick(d, now); if (n.a && !w.a) this.api.ok(); if (n.b && !w.b) this.api.back(); if (n.st && !w.st) this.api.start(); continue; }
+        const U = this.pads.u[d.seat], T = B(3) && !d.t3; d.t3 = B(3); if (!B(3)) d.tk = false; else if (T && !this.api.menu() && U && U.words.startsWith('att') && !U.btn.b.d) d.tk = true; /* the top button: through ball with the ball, a fake while Shoot is held, Press without the ball */
+        const n = { a: B(0), b: B(1), c: B(2), y: B(3) && !d.tk || B(6), sw: B(4), st: B(9), sp: B(11) || B(8), r1: B(5) }, w = d.was; d.was = n;
+        if (n.r1 && !w.r1 && !this.api.menu() && this.api.skip && this.api.skip()) continue;
+        if (this.api.menu()) { this.neutralButtons(d); this.menuStick(d, now); if (n.a && !w.a) this.api.ok(); if (n.b && !w.b) this.api.back(); if (n.st && !w.st) this.api.start(); if (this.api.tab && (n.sw && !w.sw || n.r1 && !w.r1)) this.api.tab(n.r1 && !w.r1 ? 1 : -1); continue; }
         if (n.st && !w.st) { this.api.start(); continue; } if (K.some(k => n[k] && !w[k]) && this.api.any()) { for (const k of K) d.was[k] = true; continue; }
-        const o = this.pads.u[d.seat]; if (!o) continue; for (const k of K) { if (n[k] && !w[k]) this.down(d, k, true); else if (!n[k] && w[k]) this.up(d, k); }
-        const def = o.words.startsWith('def'); if (n.sw && !w.sw && def) { this.down(d, 'a', true); this.up(d, 'a'); } if (n.sw && !w.sw && o.words.startsWith('att')) o.swp = true; o.kd = B(5) ? 'curl' : n.sw && !def ? 'chip' : '';
+        if (T && d.tk && this.api.any()) continue; const o = this.pads.u[d.seat]; if (!o) continue; if (T && d.tk) this.pads.through(o); for (const k of K) { if (n[k] && !w[k]) this.down(d, k, true); else if (!n[k] && w[k]) this.up(d, k); }
+        if (n.sp && !w.sp) this.pads.star(o); const def = o.words.startsWith('def'); if (n.sw && !w.sw && def) { this.down(d, 'a', true); this.up(d, 'a'); } if (n.sw && !w.sw && o.words.startsWith('att')) o.swp = true; o.kd = B(5) ? 'curl' : n.sw && !def ? 'chip' : '';
         const rx = A(2), ry = A(3), r = hyp(rx, ry), k = def ? 'a' : 'y', b = o.btn[k]; o.rx = Math.abs(rx) > .25 ? rx : 0; o.sx = rx; o.sy = ry; if (r > .66 && !d.rs && !b.d) { d.rs = k; b.src = d; b.d = b.far = b.f = true; b.key = false; b.t0 = now; b.dx = rx / r * o.R * 1.2; b.dy = ry / r * o.R * 1.2; } else if (d.rs && r < .35) { const q = o.btn[d.rs]; d.rs = false; if (q.src === d) { q.d = false; q.src = null; } }
       }
       this.phones(now);
@@ -52,10 +54,10 @@
       const r = this.room; if (!r || this.pads.touch) return; const P = r.connected() ? r.peers() : [], me = P.find(p => p.sameTab); let mine = null; if (me) mine = me.peer;
       for (const d of this.list.filter(q => q.type === 'phone' && !P.some(p => p.peer === q.peer && p.presence.pad && p.presence.to === mine))) { if (!d.gone) d.gone = now; this.neutral(d); if (now - d.gone > 2500) this.drop(d); }
       for (const p of P) {
-        const s = p.presence; if (!s.pad || s.to !== mine || p.sameTab || !mine) continue; let d = this.list.find(q => q.peer === p.peer); if (!d) { if (this.list.length > 3) continue; d = this.add({ type: 'phone', peer: p.peer, name: 'Phone' }); for (const k of K) d.seen[k] = [this.arr(s, k)[0], this.arr(s, k)[1]]; d.pc = s.pc; } d.gone = 0;
+        const s = p.presence; if (!s.pad || s.to !== mine || p.sameTab || !mine) continue; let d = this.list.find(q => q.peer === p.peer); if (!d) { if (this.list.length > 3) continue; d = this.add({ type: 'phone', peer: p.peer, name: 'Phone' }); for (const k of K) d.seen[k] = [this.arr(s, k)[0], this.arr(s, k)[1]]; d.pc = s.pc; d.z = num(s.z, 0, 1e9); } d.gone = 0;
         if (s.po === this.pg && d.pgSeen !== this.pg && this.pg) { d.pgSeen = this.pg; d.rt.push(now - this.pgT); if (d.rt.length > 7) d.rt.shift(); d.lag = Math.min(.2, [...d.rt].sort((a, b) => a - b)[d.rt.length >> 1] / 2000); }
         if (d.ref !== s) { d.ref = s; const st = Array.isArray(s.s) ? s.s : []; d.x = num(st[0], -1, 1); d.y = num(st[1], -1, 1); d.m = Math.min(1, hyp(d.x, d.y)); d.run = !!st[2];
-          const menu = this.api.menu(), o = this.pads.u[d.seat]; if (s.pc !== d.pc) { d.pc = s.pc; this.api.start(); }
+          const menu = this.api.menu(), o = this.pads.u[d.seat]; if (s.pc !== d.pc) { d.pc = s.pc; this.api.start(); } const z = num(s.z, 0, 1e9); if (z !== d.z) { d.z = z; if (!menu && o) this.pads.star(o); }
           for (const k of ['y', 'a', 'b', 'c']) {
             const v = this.arr(s, k), q = d.seen[k] || [0, 0], fresh = v[0] !== q[0], let_ = v[1] !== q[1]; d.seen[k] = [v[0], v[1]]; if (menu) { if (fresh) { if (k === 'a') this.api.ok(); if (k === 'b') this.api.back(); } continue; }
             if (fresh && this.api.any()) continue; if (!o) continue; const b = o.btn[k]; if (fresh) this.down(d, k, false); if (b.src !== d) continue;
@@ -74,11 +76,11 @@
     // The newest visible big screen, or null.
     host() { const r = this.room; if (!r || !r.connected()) return null; let b = null; for (const p of r.peers()) if (!p.sameTab && p.presence.h && p.presence.on && (!b || p.presence.h > b.presence.h)) b = p; return b; }
     connect(p) { this.link = p.peer; this.out = ''; this.pc = 0; this.lost = 0; this.hbz = p.presence.bz; }
-    leave() { this.link = null; if (this.room) this.room.presence({ pad: null, to: null, s: null, a: null, b: null, c: null, y: null, po: null, pc: null }).catch(() => {}); }
+    leave() { this.link = null; if (this.room) this.room.presence({ pad: null, to: null, s: null, a: null, b: null, c: null, y: null, z: null, po: null, pc: null }).catch(() => {}); }
     // Sends the thumbs, returns what the big screen says: { seat, set, two, score } or null when it is gone.
     send(quiet) {
       const r = this.room, p = r && r.peers().find(q => q.peer === this.link), h = p && p.presence.h ? p.presence : null, o = this.pads.u[0]; if (o && r) {
-        const x = quiet ? 0 : o.dx / (o.J * .9), y = quiet ? 0 : o.dy / (o.J * .9), l = Math.max(1, hyp(x, y)), f = v => Math.round(v * 50) / 50, m = { pad: 1, to: this.link, s: [f(x / l), f(y / l), !quiet && hyp(o.dx, o.dy) > o.J * .86 ? 1 : 0], po: h ? num(h.pg, 0, 1e9) : 0, pc: this.pc }; for (const k of K) { const b = o.btn[k]; m[k] = [b.n || 0, b.m || 0, b.d && !quiet ? 1 : 0, b.far ? 1 : 0, f(b.dx / o.R), f(b.dy / o.R), b.lt ? 1 : 0]; }
+        const x = quiet ? 0 : o.dx / (o.J * .9), y = quiet ? 0 : o.dy / (o.J * .9), l = Math.max(1, hyp(x, y)), f = v => Math.round(v * 50) / 50, m = { pad: 1, to: this.link, s: [f(x / l), f(y / l), !quiet && hyp(o.dx, o.dy) > o.J * .86 ? 1 : 0], po: h ? num(h.pg, 0, 1e9) : 0, pc: this.pc, z: o.sb.n }; for (const k of K) { const b = o.btn[k]; m[k] = [b.n || 0, b.m || 0, b.d && !quiet ? 1 : 0, b.far ? 1 : 0, f(b.dx / o.R), f(b.dy / o.R), b.lt ? 1 : 0]; }
         const s = JSON.stringify(m); if (s !== this.out) { this.out = s; r.presence(m).catch(() => {}); }
       }
       if (!h || !r.connected()) return null; const q = h.p && Array.isArray(h.p[this.link && this.me()]) ? h.p[this.me()] : null; if (h.bz !== this.hbz) { this.hbz = h.bz; try { navigator.vibrate && navigator.vibrate(num(h.bms, 0, 400)); } catch (e) { /* optional */ } }

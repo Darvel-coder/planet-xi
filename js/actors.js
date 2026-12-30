@@ -26,6 +26,8 @@
     worry: () => merge([...eye(1, 1.1, .72, -.02), ...eye(-1, 1.1, .72, -.02), brow(1, -.36, .6), brow(-1, -.36, .6), pebble(0, -.4, .085, .1, .06, .97, INK)]),
     dizzy: () => { const b = new T3.BoxGeometry(2, .5, 1), x = s => [pebble(s * .4, .12, .15, .13, .05, .99, INK, PI / 4, b), pebble(s * .4, .12, .15, .13, .05, .99, INK, -PI / 4, b)]; return merge([...x(1), ...x(-1), pebble(0, -.36, .12, .09, .06, .96, INK)]); }
   };
+  // Two more for the manager who argues: mouth shut and shouting.
+  const RAGE = [() => merge([...eye(1), ...eye(-1), brow(1, .62), brow(-1, .62), pebble(0, -.36, .19, .035, .05, .97, INK)]), () => merge([...eye(1), ...eye(-1), brow(1, .7), brow(-1, .7), pebble(0, -.37, .23, .2, .07, .94, INK), pebble(0, -.46, .13, .08, .06, .985, '#ff5136')])];
   const cone = (r, h, s = 7) => new T3.ConeGeometry(r, h, s);
   /* What each planet wears on its head (head radius = 1). */
   const HATS = {
@@ -47,7 +49,13 @@
         ...[1, -1].map(s => pebble(s * .62, -.2, .13, .07, .04, .965, '#5cc7d6', s * .1))]); },
     titan: () => merge([{ g: new T3.SphereGeometry(1.12, 20, 9, 0, TAU, 0, PI * .37), c: '#2c2733', m: mat(0, .02, -.05, -.14) }, { g: new T3.TorusGeometry(1.03, .12, 7, 26), c: '#ffa314', m: mat(0, .47, -.1, PI / 2 - .14) }, // a bulky helmet: dome, rim, a thick crest and two ear plates
       ...[-.95, -.55, -.15, .25, .62].map((a, i) => ({ g: new T3.BoxGeometry(.24, .34 - Math.abs(i - 2) * .04, .44), c: i % 2 ? '#ffc24d' : '#ffa314', m: new T3.Matrix4().makeRotationX(a).multiply(mat(0, 1.2, 0)) })),
-      ...[1, -1].flatMap(s => [{ g: ball(12, 9), c: '#2c2733', m: mat(s * .97, .1, -.14, 0, 0, 0, .19, .42, .36) }, { g: ball(9, 7), c: '#ffa314', m: mat(s * 1.11, .12, -.12, 0, 0, 0, .1, .15, .15) }])])
+      ...[1, -1].flatMap(s => [{ g: ball(12, 9), c: '#2c2733', m: mat(s * .97, .1, -.14, 0, 0, 0, .19, .42, .36) }, { g: ball(9, 7), c: '#ffa314', m: mat(s * 1.11, .12, -.12, 0, 0, 0, .1, .15, .15) }])]),
+    io: () => merge([{ g: new T3.CylinderGeometry(.17, .5, .52, 9), c: '#5a2a24', m: mat(.1, 1.1, -.05, 0, 0, -.1) }, { g: new T3.CylinderGeometry(.2, .2, .07, 9), c: '#ff4d14', m: mat(.127, 1.37, -.05, 0, 0, -.1) }, // a tiny volcano for a hat: a glowing rim, lava running down and three puffs of smoke
+      ...[[-.12, 1.17, .22, .34], [.27, 1.12, .24, .42], [.08, 1.2, .24, .24]].map(([x, y, z, l], i) => ({ g: ball(8, 6), c: i % 2 ? '#ffd83d' : '#ff7a1a', m: mat(x, y, z, -.62, 0, x * -.8, .062, l * .62, .05) })),
+      ...[[.13, 1.54, -.06, .13], [.25, 1.72, -.1, .17], [.13, 1.93, -.08, .12]].map(([x, y, z, s], i) => ({ g: ball(9, 7), c: i % 2 ? '#e9e2dc' : '#cfc6c2', m: mat(x, y, z, 0, 0, 0, s, s * .88, s) })),
+      ...[1, -1].map(s => ({ g: cone(.15, .3, 6), c: '#8c3a20', m: mat(s * .78, .68, -.12, 0, 0, s * -.85) }))]),
+    void: () => { const h = new T3.Matrix4().makeRotationX(-.1), t = (r, w, c, z, d) => ({ g: new T3.TorusGeometry(r, w, 7, 40), c, m: h.clone().multiply(mat(0, .02, z, 0, 0, 0, 1, 1, d)) }), bit = (a, r, s, c) => ({ g: new T3.OctahedronGeometry(s), c, m: h.clone().multiply(mat(Math.cos(a) * r, .02 + Math.sin(a) * r, -.2, a, a, 0)) }); // the glowing ring of light behind the head, with crumbs of rock falling in
+      return merge([t(1.24, .1, '#8f45ff', -.2, .55), t(1.09, .05, '#f1e6ff', -.17, .6), t(1.41, .035, '#4a1fa0', -.22, .8), bit(.55, 1.55, .1, '#ffb347'), bit(2.3, 1.5, .13, '#b98cff'), bit(3.9, 1.52, .09, '#f1e6ff')]); }
   };
   function limbGeo() { // capsule from y=0 to y=1, radius 1
     const pr = [], cap = .27, n = 3; for (let i = 0; i <= n; i++) { const a = -PI / 2 + i / n * PI / 2; pr.push(new T3.Vector2(Math.max(.001, Math.cos(a)), Math.sin(a) * cap)); } for (let i = 0; i <= n; i++) { const a = i / n * PI / 2; pr.push(new T3.Vector2(Math.max(.001, Math.cos(a)), 1 + Math.sin(a) * cap)); } return new T3.LatheGeometry(pr, 7);
@@ -76,7 +84,7 @@ m=m*instanceMatrix;
 vec4 v=m*p;vec3 n=normalize(mat3(m)*normal);v.xyz+=n*max(uW,uPx*-v.z);gl_Position=projectionMatrix*v;}`, fragmentShader: 'uniform vec3 uC;void main(){gl_FragColor=vec4(uC,1.);\n#include <colorspace_fragment>\n}' });
 
   /* ---------- the squad on screen ---------- */
-  const HR = { jupiter: .5, pluto: .41, moon: .45 }, SC = { jupiter: 1.07, pluto: .92, mercury: .94, venus: .97, uranus: .95, titan: 1.05 };
+  const HR = { jupiter: .5, pluto: .41, moon: .45 }, SC = { jupiter: 1.07, pluto: .92, mercury: .94, venus: .97, uranus: .95, titan: 1.05, io: .96 };
   class Squad {
     constructor(scene, match) {
       const n = match.P.length; this.n = n; this.m = match; this.scene = scene; this.big = 1; const g = this.g = new T3.Group(); scene.add(g); this.disp = [];
@@ -190,5 +198,5 @@ vec4 v=m*p;vec3 n=normalize(mat3(m)*normal);v.xyz+=n*max(uW,uPx*-v.z);gl_Positio
       }
     }
   }
-  G.ACT = { Squad, toy, outMat, outU, merge, mat, ball, NF, LIGHT, HATS, FACES, SC };
+  G.ACT = { RAGE, Squad, toy, outMat, outU, merge, mat, ball, NF, LIGHT, HATS, FACES, SC };
 })(window);

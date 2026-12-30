@@ -55,5 +55,43 @@
     eye(i) { const l = this.L.filter(Boolean); return l[i % l.length] || { x: 0, z: 0 }; }
     dispose() { this.scene.remove(this.g); for (const q of this.d) q.dispose(); }
   }
+  /* The referee cam: a penalty was given, and the manager of the other team does not agree. m: manager, r: referee. A line can have a sign: 'spot', 'card'. */
+  const TALKS = [
+    [['m', 'NEVER A PENALTY!'], ['r', 'I SAW IT.'], ['m', 'WITH WHICH EYE?!'], ['r', 'BOTH OF THEM.', 'spot']],
+    [['m', 'HE TOUCHED THE BALL!'], ['r', 'AND HIS LEG.'], ['m', 'ONLY A LITTLE BIT!'], ['r', 'PENALTY.', 'spot']],
+    [['m', 'MY GRANDMA SEES BETTER!'], ['r', 'SHE CALLED ME.'], ['m', 'AND?!'], ['r', 'PENALTY, SHE SAID.', 'spot']],
+    [['m', 'THAT WAS A DIVE!'], ['r', 'A NICE ONE?'], ['m', 'NINE OUT OF TEN!'], ['r', 'STILL A PENALTY.', 'spot']],
+    [['m', 'ARE YOU BLIND?!'], ['r', 'SAY THAT AGAIN.'], ['m', 'ARE YOU BL...'], ['r', 'SIT DOWN, PLEASE.', 'card']],
+    [['m', 'HE JUST FELL OVER!'], ['r', 'OVER YOUR PLAYER.'], ['m', 'GRAVITY DID IT!'], ['r', 'TELL GRAVITY.', 'spot']]
+  ];
+  const lenOf = t => .75 + t.length * .042;
+  function say(txt) { // up to two lines, so that the letters stay big
+    const c = A.cv(768, 320), g = c.getContext('2d'), W = txt.split(' '), one = txt.length < 13; let L = [txt]; if (!one && W.length > 1) { let b = 1, m = 99; for (let i = 1; i < W.length; i++) { const d = Math.abs(W.slice(0, i).join(' ').length - W.slice(i).join(' ').length); if (d < m) { m = d; b = i; } } L = [W.slice(0, b).join(' '), W.slice(b).join(' ')]; } let s = 82; const w = () => { g.font = `900 ${s}px Unbounded, Arial Black, sans-serif`; return Math.max(...L.map(q => g.measureText(q).width)); }; while (w() > 660) s -= 3; const bw = Math.max(200, w() + 80), h = L.length * s * 1.12 + 56, y = 272 - h, x = 384 - bw / 2;
+    g.beginPath(); g.roundRect ? g.roundRect(x, y, bw, h, 46) : g.rect(x, y, bw, h); g.moveTo(356, 270); g.lineTo(384, 312); g.lineTo(412, 270); g.fillStyle = '#ffffff'; g.strokeStyle = A.INK; g.lineWidth = 14; g.lineJoin = 'round'; g.stroke(); g.fill(); g.fillStyle = A.INK; g.textAlign = 'center'; g.textBaseline = 'middle'; L.forEach((q, i) => g.fillText(q, 384, y + 28 + s * 1.12 * (i + .5) + 3)); return c;
+  }
+  class Argue {
+    // team: who is angry. x, z: where they meet. s: on which side of the referee the manager stands.
+    constructor(scene, D, kit, x, z, s, k, home) {
+      this.scene = scene; this.g = new T3.Group(); scene.add(this.g); this.d = []; const keep = q => { this.d.push(q); return q; }, tex = c => { const t = keep(new T3.CanvasTexture(c)); t.colorSpace = T3.SRGBColorSpace; return t; }, mesh = (g, m, to) => { const q = new T3.Mesh(g, m), o = new T3.Mesh(g, outMat); q.castShadow = true; q.add(o); to.add(q); return q; };
+      this.x = x; this.z = z; this.s = s; this.home = home; this.k = k; let t = 1.15; this.L = TALKS[k].map(([who, txt, sign]) => { const a = t, b = t += lenOf(txt); t += .16; const p = new T3.Sprite(keep(new T3.SpriteMaterial({ map: tex(say(txt)), depthTest: false, transparent: true }))); p.renderOrder = 21; p.visible = false; this.g.add(p); return { who, a, b, sign, p, n: 0 }; }); this.dur = t + .75;
+      const r = this.r = new T3.Group(), b = this.b = new T3.Group(), flat = keep(toy({ vertexColors: true })), suit = '#2b2a55', ink = keep(toy({ color: suit })), skin = keep(toy({ color: D.skin })), a = kit.a === '#ffffff' ? kit.b : kit.a; this.g.add(r); r.add(b); r.scale.setScalar(1.18); b.position.y = .42;
+      mesh(keep(merge([{ g: new T3.CylinderGeometry(.25, .33, .66, 14), c: suit, m: mat(0, .3, 0) }, { g: new T3.BoxGeometry(.2, .42, .06), c: '#ffffff', m: mat(0, .4, .27, -.12) }, { g: new T3.BoxGeometry(.075, .36, .05), c: a, m: mat(0, .38, .31, -.12) }, { g: new T3.BoxGeometry(.1, .4, .06), c: '#3d3b75', m: mat(.12, .4, .28, -.12, 0, -.28) }, { g: new T3.BoxGeometry(.1, .4, .06), c: '#3d3b75', m: mat(-.12, .4, .28, -.12, 0, .28) }, { g: new T3.BoxGeometry(.1, .07, .05), c: kit.b, m: mat(-.2, .48, .24) }])), flat, b);
+      const h = this.h = new T3.Group(); h.position.y = 1.03; h.scale.setScalar(.45); b.add(h); mesh(keep(new T3.SphereGeometry(1, 22, 16)), keep(toy({ map: tex(A.planet(D.id, 256, 128)) }, { shine: .7 })), h); if (HATS[D.id]) { const q = mesh(keep(HATS[D.id]()), flat, h); if (D.id === 'earth') q.position.set(1.15, .75, 0); } this.face = G.ACT.RAGE.map(f => { const q = new T3.Mesh(keep(f()), flat); h.add(q); return q; });
+      const limb = keep(new T3.CapsuleGeometry(.085, .32, 3, 7).translate(0, -.17, 0)), boot = keep(ball(10, 8).scale(.13, .09, .2).translate(0, -.4, .06)), hand = keep(ball(8, 6).scale(.1, .1, .1).translate(0, -.43, 0)), blk = keep(toy({ color: A.INK }, { shine: .6 })); this.leg = []; this.arm = []; for (const q of [1, -1]) { const l = new T3.Group(); l.position.set(q * .14, .02, 0); mesh(limb, ink, l); mesh(boot, blk, l); b.add(l); this.leg.push(l); const m = new T3.Group(); m.position.set(q * .31, .57, 0); m.rotation.order = 'YXZ'; mesh(limb, ink, m); mesh(hand, skin, m); b.add(m); this.arm.push(m); }
+      this.steam = [0, 1, 2, 3].map(() => { const q = new T3.Mesh(keep(ball(8, 6)), keep(new T3.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false }))); this.g.add(q); return q; }); this.set(0);
+    }
+    line(t) { return this.L.find(l => t >= l.a && t < l.b) || null; }
+    // Which picture: 0 both of them, 1 through the eyes of the referee, 2 closer to the referee.
+    shot(t) { const l = this.L; return t < l[0].a - .1 ? 0 : t < l[0].b + .08 ? 1 : t < l[1].b + .08 ? 2 : t < l[2].b + .08 ? (this.k % 2 ? 1 : 0) : 0; }
+    set(t, cam) {
+      const T0 = this.L[0].a - .15, u = clamp(t / T0, 0, 1), end = this.L[3].b, off = sm((t - end - .1) / .9), l = this.line(t), me = l && l.who === 'm', X = this.x + this.s * 1.02, x = this.home[0] + (X - this.home[0]) * u + this.s * off * 2.4, z = this.home[1] + (this.z - this.home[1]) * (1 - (1 - u) ** 2) - off * 1.6, run = u < 1 || off > 0 && off < 1 ? 1 : 0, w = Math.sin(t * 15), say = me ? (Math.sin((t - l.a) * 21) + Math.sin((t - l.a) * 13)) > -.3 ? 1 : 0 : 0, r = this.r;
+      r.position.set(x, me ? Math.max(0, Math.sin((t - l.a) * 11)) * .09 * (t - l.a < .75 ? 1 : 0) : 0, z); const face = off > 0 ? Math.atan2(this.s, -.6) : u < 1 ? Math.atan2(X - this.home[0], this.z - this.home[1] + .4) : Math.atan2(-this.s, this.shot(t) ? .18 : .95); this.ry = this.ry == null ? face : this.ry + Math.atan2(Math.sin(face - this.ry), Math.cos(face - this.ry)) * .22; r.rotation.y = this.ry; const lean = me ? .17 + Math.sin(t * 13) * .04 : 0; this.b.rotation.x = lean + run * .14; this.b.position.y = .42 + Math.abs(w) * .06 * run; this.leg.forEach((q, i) => { q.rotation.x = (i ? -w : w) * .95 * run; });
+      const A1 = this.arm, f = me ? 1 : 0, q = Math.sin(t * 12), set = (a, X1, Y1, Z1) => { a.rotation.x += (X1 - a.rotation.x) * .3; a.rotation.y += (Y1 - a.rotation.y) * .3; a.rotation.z += (Z1 - a.rotation.z) * .3; }, odd = l && this.L.indexOf(l) === 2; if (run) { set(A1[0], -w * .9, 0, .25); set(A1[1], w * .9, 0, -.25); } else if (f && !odd) { set(A1[0], -1.5 + q * .28, -.25, 0); set(A1[1], -.5, 0, -.9 - q * .2); } else if (f) { set(A1[0], -1.1 + q * .3, 0, .8); set(A1[1], -1.1 + q * .3, 0, -.8); } else { set(A1[0], .35, 0, .75); set(A1[1], .35, 0, -.75); }
+      this.h.rotation.set(me ? -.08 + q * .05 : .04, 0, me ? Math.sin(t * 9) * .1 : off > 0 ? 0 : Math.sin(t * 2.4) * .05); this.face[0].visible = !say; this.face[1].visible = !!say; this.steam.forEach((p, i) => { const c = (t * 1.5 + i * .25) % 1, d = i % 2 ? 1 : -1; p.visible = t > T0 && off <= 0; p.position.set(x + d * (.42 + c * .45), 1.72 + c * .55, z); p.scale.setScalar(.05 + c * .13); p.material.opacity = (1 - c) * .85; });
+      for (const e of this.L) { const on = e === l; e.p.visible = on; if (!on) continue; const m = e.who === 'm', px = m ? x : this.x - this.s * 1.02, k = Math.min(1, (t - e.a) / .11), y = m ? 2.42 : 2.52; e.p.position.set(px - (this.shot(t) === 0 ? (px - this.x) * .28 : 0), y, this.z); let D = 6; if (cam) D = cam.position.distanceTo(e.p.position) * Math.tan(cam.fov * PI / 360); const S = D * Math.min(.92, (cam ? cam.aspect : 2) * 1.5) * (k < 1 ? k * 1.12 : 1); e.p.center.set(.5, 0); e.p.scale.set(S, S * 320 / 768, 1); }
+    }
+    dispose() { this.scene.remove(this.g); for (const q of this.d) q.dispose(); }
+  }
+  Argue.N = TALKS.length; G.Argue = Argue;
   Fans.SCENES = SCENES; G.Fans = Fans;
 })(window);
