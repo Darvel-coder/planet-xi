@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
 
-  /* st: speed, power, technique, defence (1 to 5). kit: shirt, trim, shorts, socks. gk: keeper shirt.
+  /* st: speed, power, technique, defence (1 to 5). kit: shirt, trim, shorts, socks; alt: away, third: only where two were not enough. gk: keeper shirt.
      power: the team's special shot, thrown when the power meter is full. */
   const TEAMS = [
     {
@@ -13,7 +13,7 @@
     },
     {
       id: 'mars', name: 'Mars', club: 'Red Rovers', abbr: 'MAR', st: [4, 3, 2, 4],
-      kit: { a: '#e8432d', b: '#ffd9b8', c: '#5c1620', s: '#e8432d', pat: 'stripes' }, alt: { a: '#ffe6cf', b: '#e8432d', c: '#e8432d', s: '#ffe6cf', pat: 'stripes' }, gk: '#39c9a5',
+      kit: { a: '#e8432d', b: '#ffd9b8', c: '#5c1620', s: '#e8432d', pat: 'stripes' }, alt: { a: '#ffe6cf', b: '#e8432d', c: '#e8432d', s: '#ffe6cf', pat: 'stripes' }, third: { a: '#3f1026', b: '#ff8f5e', c: '#ffd9b8', s: '#3f1026', pat: 'stripes' }, gk: '#39c9a5',
       skin: '#e27a4e', power: { name: 'Dust devil', speed: 34, curve: .15, fx: 'fire', col: '#ff7a2f' },
       names: ['Olympus', 'Rusty', 'Phobos', 'Deimos', 'Crater', 'Dune', 'Ferro', 'Canyon', 'Dusty', 'Ares', 'Rocco']
     },
@@ -44,7 +44,7 @@
     },
     {
       id: 'sun', name: 'Sun', club: 'Solar Flares', abbr: 'SUN', st: [4, 5, 2, 2],
-      kit: { a: '#ff7a1a', b: '#ffe14d', c: '#ffffff', s: '#ff7a1a', pat: 'burst' }, alt: { a: '#ffffff', b: '#ff7a1a', c: '#ff7a1a', s: '#ffffff', pat: 'burst' }, gk: '#5b4be0',
+      kit: { a: '#ff7a1a', b: '#ffe14d', c: '#ffffff', s: '#ff7a1a', pat: 'burst' }, alt: { a: '#ffffff', b: '#ff7a1a', c: '#ff7a1a', s: '#ffffff', pat: 'burst' }, third: { a: '#3a1766', b: '#ffc21f', c: '#3a1766', s: '#3a1766', pat: 'burst' }, gk: '#5b4be0',
       skin: '#ffc21f', power: { name: 'Solar flash', speed: 30, curve: .25, fx: 'flash', col: '#fff07a' },
       names: ['Zenith', 'Ember', 'Noon', 'Dawn', 'Blaze', 'Photon', 'Ray', 'Helios', 'Flare', 'Aurora', 'Solstice']
     },
@@ -83,7 +83,7 @@
     {
       id: 'io', name: 'Io', club: 'Io Eruptors', abbr: 'IOE', st: [5, 4, 3, 2], style: 'erupt', // erupt: explosive first steps and eager to shoot, but sprinting burns more energy
       tune: { GK: [4, 4, 2, 4, 0, 4], CDM: [0, 0, 4, 2, 5, 3], FB: [1, 0, 2, 2, 3, 2], CM: [0, 0, 4, 3, 2, 1], CAM: [-9, -3, -1, -3, 0, -4], W: [0, 4, 4, 4, 0, 2], ST: [-11, -4, 0, -5, 0, -5] },
-      kit: { a: '#f4511e', b: '#ffd83d', c: '#8c1414', s: '#ffd83d', pat: 'lava' }, alt: { a: '#fff3c4', b: '#d7301f', c: '#d7301f', s: '#fff3c4', pat: 'lava' }, gk: '#35c6e8',
+      kit: { a: '#f4511e', b: '#ffd83d', c: '#8c1414', s: '#ffd83d', pat: 'lava' }, alt: { a: '#fff3c4', b: '#d7301f', c: '#d7301f', s: '#fff3c4', pat: 'lava' }, third: { a: '#2b1a1c', b: '#ff5a1f', c: '#ff5a1f', s: '#2b1a1c', pat: 'lava' }, gk: '#35c6e8',
       skin: '#f7c531', power: { name: 'Eruption Strike', speed: 24, curve: 0, fx: 'erupt', col: '#ff4d14', col2: '#ffd83d' },
       names: ['Ashkor', 'Pyrel', 'Sulfan', 'Magmor', 'Cindro', 'Fumar', 'Ignix', 'Emberix', 'Cindrix', 'Volkar', 'Flareo']
     },

@@ -34,7 +34,7 @@
   function sim(l, g, cup) {
     const d = (T(g.a).ovr - T(g.b).ovr) * .02, roll = m => { let n = 0; for (let i = 0; i < 7; i++) if (Math.random() < Math.max(.06, Math.min(.55, .24 + m))) n++; return n; }; g.s = [roll(d), roll(-d)];
     if (cup) { if (g.s[0] === g.s[1]) { g.p = true; g.w = Math.random() < .5 ? g.a : g.b; } else g.w = g.s[0] > g.s[1] ? g.a : g.b; return; }
-    [g.a, g.b].forEach((id, k) => { for (let i = 0; i < g.s[k]; i++) { let x = Math.random() * 38, j = 0; while (j < 10 && (x -= W[j]) > 0) j++; add(l, id, T(id).names[j]); } });
+    [g.a, g.b].forEach((id, k) => { for (let i = 0; i < g.s[k]; i++) { const t = T(id), w = W.map((v, n) => v * (t.squad && t.squad[n] ? Math.max(.5, Math.min(2.4, 1 + (t.squad[n].ovr - t.ovr) * .06)) : 1)); /* the better shooter scores more of them */ let x = Math.random() * w.reduce((a, v) => a + v, 0), j = 0; while (j < 10 && (x -= w[j]) > 0) j++; add(l, id, T(id).names[j]); } });
   }
   // Points, goal difference, goals scored, then the match between the two.
   function table(l, d) {
@@ -71,5 +71,5 @@
   const CUPS = [['Solar League', '#ffc72e'], ['Champions Cup', '#58d0ff'], ['Division 2', '#d9dbe6']];
   const pot = (c, w = 58) => `<svg viewBox="0 0 64 64" width="${w}" height="${w}" aria-hidden="true"><path d="M18 13H8c0 10 4 15 11 16M46 13h10c0 10-4 15-11 16" fill="none" stroke="#1b1a3a" stroke-width="4" stroke-linecap="round"/><path d="M32 37v9M21 56h22l-3-10H24z" fill="${c}" stroke="#1b1a3a" stroke-width="4" stroke-linejoin="round"/><path d="M18 8h28v14c0 9-6 15-14 15s-14-6-14-15z" fill="${c}" stroke="#1b1a3a" stroke-width="4" stroke-linejoin="round"/></svg>`;
   function roomHtml(l) { return `<div class="room">${CUPS.map(([n, c]) => { const k = l.won.filter(w => w[0] === n).length; return `<div class="${k ? '' : 'no'}">${pot(c)}<b>${n}</b><span>${k ? 'Won ' + k + (k > 1 ? ' times' : ' time') : 'Not yet'}</span></div>`; }).join('')}</div>` + (l.hist.length ? `<div class="ltab"><h3>Past seasons</h3>${[...l.hist].reverse().map(h => `<div class="lhis"><b>${h.no}</b><span>${nth(h.pos)} in Division ${h.d + 1}<small>${h.w} won, ${h.dr} drawn, ${h.l} lost${h.move ? (h.move > 0 ? '. Went up' : '. Went down') : ''}${h.won.length ? '. ' + h.won.join(' and ') : ''}</small></span></div>`).join('')}</div>` : ''); }
-  G.LEA = { path, myDiv, make, next, game, mine, result, table, place, scorers, startDiv, ok, main, roomHtml, pot, nth, CUPS, CUPN, T, tableHtml, use: l => { src = l || TEAMS; } };
+  G.LEA = { cal, HOME, path, myDiv, make, next, game, mine, result, table, place, scorers, startDiv, ok, main, roomHtml, pot, nth, CUPS, CUPN, T, tableHtml, use: l => { src = l || TEAMS; } };
 })(window);
